@@ -1,0 +1,94 @@
+@baseUrl = http://localhost:5136
+
+### 1. Login as tom and keep the token
+# @name loginTom
+POST {{baseUrl}}/api/account/login
+Content-Type: application/json
+
+{
+  "userName": "tom",
+  "password": "Pa$$w0rd"
+}
+
+### 2. Get a member to message
+# @name members
+GET {{baseUrl}}/api/members
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 3. Send a message → 201 with the new message
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "{{members.response.body.$.items[0].id}}",
+  "content": "Hi! Nice profile."
+}
+
+### 4. No token → 401
+POST {{baseUrl}}/api/messages
+Content-Type: application/json
+
+{
+  "recipientId": "{{members.response.body.$.items[0].id}}",
+  "content": "Hi!"
+}
+
+### 5. Message yourself → 400 "You cannot message yourself."
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "{{loginTom.response.body.id}}",
+  "content": "Talking to myself"
+}
+
+### 6. Blank content → 400 "Message content is required."
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "{{members.response.body.$.items[0].id}}",
+  "content": "   "
+}
+
+### 7. Missing recipientId → 400 "Recipient ID is required."
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "content": "Who am I talking to?"
+}
+
+### 8. Unknown recipient → 404 "The recipient was not found."
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "11111111-1111-1111-1111-111111111111",
+  "content": "Hello?"
+}
+
+### 9. Fake the sender → 201, but senderId in the response is still tom's id
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "content": "Hello?"
+}
+
+### 9. Fake the sender → 201, but senderId in the response is still tom's id
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "senderId": "{{members.response.body.$.items[1].id}}",
+  "recipientId": "{{members.response.body.$.items[0].id}}",
+  "content": "Pretending to be someone else"
+}
