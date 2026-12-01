@@ -16,19 +16,28 @@ public sealed class SendMessageHandler(AppDbContext db)
         SendMessageCommand command,
         CancellationToken cancellationToken)
     {
-        var recipientKnownAs = await db.Users
+         var recipient = await db.Users
             .Where(u => u.Id == command.RecipientId)
-            .Select(u => u.KnownAs)
+            .Select(u => new
+            {
+                u.KnownAs,
+                PhotoUrl = u.Photos.Where(p => p.IsMain).Select(p => p.Url).FirstOrDefault()
+            })
             .FirstOrDefaultAsync(cancellationToken);
-        if (recipientKnownAs is null)
+        if (recipient is null)
         {
             return Result<MessageDto>.Failure(RecipientNotFound);
         }
 
-        var senderKnownAs = await db.Users
+        var sender = await db.Users
             .Where(u => u.Id == command.SenderId)
-            .Select(u => u.KnownAs)
+            .Select(u => new
+            {
+                u.KnownAs,
+                PhotoUrl = u.Photos.Where(p => p.IsMain).Select(p => p.Url).FirstOrDefault()
+            })
             .FirstAsync(cancellationToken);
+
 
         var message = new Message
         {
@@ -39,12 +48,14 @@ public sealed class SendMessageHandler(AppDbContext db)
         db.Messages.Add(message);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Result<MessageDto>.Success(new MessageDto(
+       return Result<MessageDto>.Success(new MessageDto(
             message.Id,
             message.SenderId,
-            senderKnownAs,
+            sender.KnownAs,
+            sender.PhotoUrl,
             message.RecipientId,
-            recipientKnownAs,
+            recipient.KnownAs,
+            recipient.PhotoUrl,
             message.Content,
             message.DateRead,
             message.SentAt));
