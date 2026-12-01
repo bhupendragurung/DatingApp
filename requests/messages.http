@@ -92,3 +92,61 @@ Content-Type: application/json
   "recipientId": "{{members.response.body.$.items[0].id}}",
   "content": "Pretending to be someone else"
 }
+### 10. Tom's outbox → 200, the messages tom sent (from requests 3 and 9), newest first
+GET {{baseUrl}}/api/messages?container=outbox
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 11. Tom's inbox (default container) → 200, probably empty: nobody has messaged tom yet
+GET {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 12. Log in as the member tom messaged
+# @name loginRecipient
+POST {{baseUrl}}/api/account/login
+Content-Type: application/json
+
+{
+  "userName": "{{members.response.body.$.items[0].userName}}",
+  "password": "Pa$$w0rd"
+}
+
+### 13. Recipient's inbox → 200, contains tom's messages
+GET {{baseUrl}}/api/messages?container=inbox
+Authorization: Bearer {{loginRecipient.response.body.token}}
+
+### 14. Recipient's unread → 200, same messages as 13 (nothing has been read yet)
+GET {{baseUrl}}/api/messages?container=unread
+Authorization: Bearer {{loginRecipient.response.body.token}}
+
+### 15. Recipient replies to tom → 201
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginRecipient.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "{{loginTom.response.body.id}}",
+  "content": "Thanks Tom! Yours too."
+}
+
+### 16. Tom's inbox again → 200, now contains the reply from 15
+GET {{baseUrl}}/api/messages?container=inbox
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 17. Pagination: tom's outbox, 1 per page → 1 item, totalCount = all sent, totalPages = totalCount
+GET {{baseUrl}}/api/messages?container=outbox&pageSize=1
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 18. Page 2 of the same → 1 item, a different (older) message than 17
+GET {{baseUrl}}/api/messages?container=outbox&pageSize=1&page=2
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 19. Bad container → 400 "Container must be 'inbox', 'outbox' or 'unread'."
+GET {{baseUrl}}/api/messages?container=banana
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 20. Page size too big → 400
+GET {{baseUrl}}/api/messages?pageSize=100
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 21. No token → 401
+GET {{baseUrl}}/api/messages
