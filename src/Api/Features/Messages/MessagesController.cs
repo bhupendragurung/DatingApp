@@ -1,5 +1,7 @@
 using Api.Common;
 using Api.Common.Auth;
+using Api.Common.Paging;
+using Api.Features.Messages.GetMessages;
 using Api.Features.Messages.SendMessage;
 using Mediator;
 using Microsoft.AspNetCore.Authorization;
@@ -29,4 +31,22 @@ public sealed class MessagesController(ISender sender) : ControllerBase
             ? StatusCode(StatusCodes.Status201Created, result.Value)
             : this.ToProblem(result.Error);
     }
+
+    [HttpGet]
+    [ProducesResponseType<PagedResult<MessageDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PagedResult<MessageDto>>> GetMessages(
+        [FromQuery] GetMessagesQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            query with { CurrentUserId = User.GetUserId() },
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : this.ToProblem(result.Error);
+    }
+
 }
