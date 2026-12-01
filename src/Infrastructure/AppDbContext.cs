@@ -13,7 +13,8 @@ namespace Infrastructure
     : IdentityDbContext<AppUser, AppRole, Guid>(options)
     {
     public DbSet<Photo> Photos => Set<Photo>();
-    public DbSet<UserLike> Likes => Set<UserLike>();      
+    public DbSet<UserLike> Likes => Set<UserLike>(); 
+    public DbSet<Message> Messages => Set<Message>();     
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
