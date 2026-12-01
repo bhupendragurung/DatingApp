@@ -63,7 +63,7 @@ Decision needed in this phase: photo cropping approach.
 Demo: like from both places, see both lists.
 
 ## Phase 5: Messaging (REST)
-- [ ] P5.1 `feature/message-model`: message entity and migration
+- [x] P5.1 `feature/message-model`: message entity and migration
 - [ ] P5.2 `feature/message-send`: send endpoint (no self-messaging)
 - [ ] P5.3 `feature/message-lists`: inbox, outbox, unread with pagination
 - [ ] P5.4 `feature/message-delete`: per-side delete, permanent removal once both sides deleted
