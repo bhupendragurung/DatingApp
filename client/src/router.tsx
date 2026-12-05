@@ -22,6 +22,8 @@ import { photoAction } from './members/photoAction'
 import { likeAction } from './likes/likeAction'
 import LikesPage from './pages/LikesPage'
 import { likesLoader } from './likes/likesLoader'
+import MessagesPage from './pages/MessagesPage'
+import { messagesLoader } from './messages/messagesLoader'
 
 export const routes: RouteObject[] = [
   {
@@ -47,8 +49,9 @@ export const routes: RouteObject[] = [
               { path: 'profile/edit', element: <EditProfilePage />, loader: editProfileLoader, action: editProfileAction },
               { path: 'profile/photos', action: uploadPhotoAction },
               { path: 'profile/photos/:photoId', action: photoAction },
-                { path: 'likes', element: <LikesPage />, loader: likesLoader },
+              { path: 'likes', element: <LikesPage />, loader: likesLoader },
               { path: 'likes/:targetUserId', action: likeAction },
+              { path: 'messages', element: <MessagesPage />, loader: messagesLoader },
             ],
           },
         ],
