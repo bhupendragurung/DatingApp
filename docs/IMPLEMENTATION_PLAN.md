@@ -66,7 +66,7 @@ Demo: like from both places, see both lists.
 - [x] P5.1 `feature/message-model`: message entity and migration
 - [x] P5.2 `feature/message-send`: send endpoint (no self-messaging)
 - [x] P5.3 `feature/message-lists`: inbox, outbox, unread with pagination
-- [ ] P5.4 `feature/message-delete`: per-side delete, permanent removal once both sides deleted
+- [x] P5.4 `feature/message-delete`: per-side delete, permanent removal once both sides deleted
 - [ ] P5.5 `feature/message-ui`: messages page and send form on a profile
 - [ ] P5.6 `feature/message-tests`: tests for the delete rules
 

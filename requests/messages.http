@@ -150,3 +150,63 @@ Authorization: Bearer {{loginTom.response.body.token}}
 
 ### 21. No token → 401
 GET {{baseUrl}}/api/messages
+
+### 22. Tom sends a message we will delete → 201 (copy nothing, the id is kept)
+# @name toDelete
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{loginTom.response.body.token}}
+Content-Type: application/json
+
+{
+  "recipientId": "{{members.response.body.$.items[0].id}}",
+  "content": "This one will be deleted."
+}
+
+### 23. Log in as a stranger (a different member, not part of this message)
+# @name loginStranger
+POST {{baseUrl}}/api/account/login
+Content-Type: application/json
+
+{
+  "userName": "{{members.response.body.$.items[1].userName}}",
+  "password": "Pa$$w0rd"
+}
+
+### 24. Stranger deletes it → 404 (strangers can't touch, or even detect, the message)
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
+Authorization: Bearer {{loginStranger.response.body.token}}
+
+### 25. Recipient deletes it → 204 (RecipientDeleted = true, row still exists)
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
+Authorization: Bearer {{loginRecipient.response.body.token}}
+
+### 26. Recipient deletes it again → 404 (already gone from their side)
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
+Authorization: Bearer {{loginRecipient.response.body.token}}
+
+### 27. Recipient's inbox → "This one will be deleted." is NOT in the list
+GET {{baseUrl}}/api/messages?container=inbox
+Authorization: Bearer {{loginRecipient.response.body.token}}
+
+### 28. Tom's outbox → "This one will be deleted." IS still there (per-side delete)
+GET {{baseUrl}}/api/messages?container=outbox
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 29. Tom deletes it → 204 (both sides deleted → row removed for good)
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 30. Tom deletes it again → 404
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 31. Unknown id → 404 "The message was not found."
+DELETE {{baseUrl}}/api/messages/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 32. Empty guid → 400 "Message ID is required."
+DELETE {{baseUrl}}/api/messages/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{loginTom.response.body.token}}
+
+### 33. No token → 401
+DELETE {{baseUrl}}/api/messages/{{toDelete.response.body.id}}
