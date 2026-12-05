@@ -48,5 +48,25 @@ public sealed class MessagesController(ISender sender) : ControllerBase
             ? Ok(result.Value)
             : this.ToProblem(result.Error);
     }
+    [HttpDelete("{messageId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> Delete(
+        Guid messageId,
+        CancellationToken cancellationToken)
+    {
+        var command = new DeleteMessageCommand(messageId)
+        {
+            Userid = User.GetUserId()
+        };
+
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.IsSuccess
+            ? NoContent()
+            : this.ToProblem(result.Error);
+    }
 
 }
