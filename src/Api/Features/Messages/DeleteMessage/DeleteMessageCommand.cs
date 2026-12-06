@@ -1,7 +1,9 @@
 using Domain.Common;
 using Mediator;
 
+namespace Api.Features.Messages.DeleteMessage;
+
 public record DeleteMessageCommand(Guid MessageId) : ICommand<Result>
 {
-    public Guid Userid { get; init; }
+    public Guid UserId { get; init; }
 }

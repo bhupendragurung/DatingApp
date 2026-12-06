@@ -17,8 +17,8 @@ public sealed class DeleteMessageHandler(AppDbContext db)
     {
         var message = await db.Messages.FirstOrDefaultAsync(
             m => m.Id == command.MessageId &&
-                 ((m.SenderId == command.Userid && !m.SenderDeleted) ||
-                  (m.RecipientId == command.Userid && !m.RecipientDeleted)),
+                 ((m.SenderId == command.UserId && !m.SenderDeleted) ||
+                  (m.RecipientId == command.UserId && !m.RecipientDeleted)),
             cancellationToken);
 
         if (message is null)
@@ -26,12 +26,12 @@ public sealed class DeleteMessageHandler(AppDbContext db)
             return Result.Failure(MessageNotFound);
         }
 
-        if (message.SenderId == command.Userid)
+        if (message.SenderId == command.UserId)
         {
             message.SenderDeleted = true;
         }
 
-        if (message.RecipientId == command.Userid)
+        if (message.RecipientId == command.UserId)
         {
             message.RecipientDeleted = true;
         }
