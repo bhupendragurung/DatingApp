@@ -57,4 +57,25 @@ public sealed class DeleteMessageHandlerTests
         Assert.True(saved.SenderDeleted);
         Assert.False(saved.RecipientDeleted);
     }
+    [Fact]
+    public async Task Handle_RemovesMessage_WhenBothSidesDeleted()
+    {
+        // Arrange
+        await using var db = CreateDb();
+        var tom = CreateUser("Tom");
+        var lisa = CreateUser("Lisa");
+        var message = CreateMessage(sender: tom, recipient: lisa);
+        message.SenderDeleted = true;
+        db.Users.AddRange(tom, lisa);
+        db.Messages.Add(message);
+        await db.SaveChangesAsync();
+
+        // Act
+        var command = new DeleteMessageCommand(message.Id) { UserId = lisa.Id };
+        var result = await new DeleteMessageHandler(db).Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.False(await db.Messages.AnyAsync());
+    }
 }
