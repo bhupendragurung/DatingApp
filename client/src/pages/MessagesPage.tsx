@@ -2,7 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import Pagination from '../members/Pagination'
 import { timeAgo } from '../members/timeAgo'
 import type { messagesLoader } from '../messages/messagesLoader'
-
+import DeleteMessageButton from '../messages/DeleteMessageButton'
 
 const tabs = [
   { container: 'inbox', label: 'Inbox' },
@@ -67,6 +67,7 @@ export default function MessagesPage() {
                   </p>
                   <p>{message.content}</p>
                 </div>
+                <DeleteMessageButton messageId={message.id} />
               </li>
             )
           })}

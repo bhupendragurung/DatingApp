@@ -24,7 +24,7 @@ import LikesPage from './pages/LikesPage'
 import { likesLoader } from './likes/likesLoader'
 import MessagesPage from './pages/MessagesPage'
 import { messagesLoader } from './messages/messagesLoader'
-
+import { deleteMessageAction } from './messages/deleteMessageAction'
 export const routes: RouteObject[] = [
   {
     id: 'root',
@@ -52,6 +52,7 @@ export const routes: RouteObject[] = [
               { path: 'likes', element: <LikesPage />, loader: likesLoader },
               { path: 'likes/:targetUserId', action: likeAction },
               { path: 'messages', element: <MessagesPage />, loader: messagesLoader },
+              { path: 'messages/:messageId', action: deleteMessageAction },
             ],
           },
         ],

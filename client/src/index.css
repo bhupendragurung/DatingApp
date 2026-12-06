@@ -404,3 +404,10 @@ main {
   font-size: 0.85rem;
   opacity: 0.75;
 }
+.message-delete {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
