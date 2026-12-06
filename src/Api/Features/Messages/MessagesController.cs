@@ -1,6 +1,7 @@
 using Api.Common;
 using Api.Common.Auth;
 using Api.Common.Paging;
+using Api.Features.Messages.DeleteMessage;
 using Api.Features.Messages.GetMessages;
 using Api.Features.Messages.SendMessage;
 using Mediator;
@@ -59,7 +60,7 @@ public sealed class MessagesController(ISender sender) : ControllerBase
     {
         var command = new DeleteMessageCommand(messageId)
         {
-            Userid = User.GetUserId()
+            UserId = User.GetUserId()
         };
 
         var result = await sender.Send(command, cancellationToken);
