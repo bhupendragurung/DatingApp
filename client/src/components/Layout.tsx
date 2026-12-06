@@ -13,9 +13,10 @@ export default function Layout() {
           <>
             <NavLink to="/members">Members</NavLink>
             <NavLink to="/likes">Likes</NavLink>
+            <NavLink to="/messages">Messages</NavLink>
             <NavLink to="/profile/edit">Edit profile</NavLink>
             <span>Hi, {userName}</span>
-             <Form method="post" action="/logout">
+            <Form method="post" action="/logout">
               <button type="submit">Log out</button>
             </Form>
           </>

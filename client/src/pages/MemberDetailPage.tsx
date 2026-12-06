@@ -2,6 +2,7 @@ import { Link, useLoaderData } from 'react-router'
 import type { memberDetailLoader } from '../members/memberDetailLoader'
 import { timeAgo } from '../members/timeAgo'
 import LikeButton from '../likes/LikeButton'
+import SendMessageForm from '../messages/SendMessageForm'
 export default function MemberDetailPage() {
     const { member, isLiked } = useLoaderData<typeof memberDetailLoader>()
   const mainPhoto = member.photos.find((p) => p.isMain)
@@ -43,6 +44,10 @@ export default function MemberDetailPage() {
       <ProfileSection title="About" text={member.introduction} />
       <ProfileSection title="Looking for" text={member.lookingFor} />
       <ProfileSection title="Interests" text={member.interests} />
+      <section>
+        <h2>Message</h2>
+        <SendMessageForm recipientId={member.id} recipientName={member.knownAs} />
+      </section>
          <section>
         <h2>Photos</h2>
         {member.photos.length > 0 ? (
