@@ -78,4 +78,51 @@ public sealed class DeleteMessageHandlerTests
         Assert.True(result.IsSuccess);
         Assert.False(await db.Messages.AnyAsync());
     }
+    [Fact]
+    public async Task Handle_ReturnsNotFound_WhenUserIsNotPartOfMessage()
+    {
+        // Arrange
+        await using var db = CreateDb();
+        var tom = CreateUser("Tom");
+        var lisa = CreateUser("Lisa");
+        var stranger = CreateUser("Sam");
+        var message = CreateMessage(sender: tom, recipient: lisa);
+        db.Users.AddRange(tom, lisa, stranger);
+        db.Messages.Add(message);
+        await db.SaveChangesAsync();
+
+        // Act
+        var command = new DeleteMessageCommand(message.Id) { UserId = stranger.Id };
+        var result = await new DeleteMessageHandler(db).Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorType.NotFound, result.Error.Type);
+        var saved = await db.Messages.SingleAsync();
+        Assert.False(saved.SenderDeleted);
+        Assert.False(saved.RecipientDeleted);
+    }
+
+    [Fact]
+    public async Task Handle_ReturnsNotFound_WhenSenderAlreadyDeleted()
+    {
+        // Arrange
+        await using var db = CreateDb();
+        var tom = CreateUser("Tom");
+        var lisa = CreateUser("Lisa");
+        var message = CreateMessage(sender: tom, recipient: lisa);
+        message.SenderDeleted = true;
+        db.Users.AddRange(tom, lisa);
+        db.Messages.Add(message);
+        await db.SaveChangesAsync();
+
+        // Act
+        var command = new DeleteMessageCommand(message.Id) { UserId = tom.Id };
+        var result = await new DeleteMessageHandler(db).Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorType.NotFound, result.Error.Type);
+        Assert.Equal(1, await db.Messages.CountAsync());
+    }
 }
