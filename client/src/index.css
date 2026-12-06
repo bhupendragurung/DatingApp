@@ -411,3 +411,19 @@ main {
   align-items: flex-end;
   gap: 0.25rem;
 }
+.send-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 32rem;
+}
+
+.send-message textarea {
+  font: inherit;
+  padding: 0.5rem;
+  resize: vertical;
+}
+
+.send-message button {
+  align-self: flex-start;
+}
